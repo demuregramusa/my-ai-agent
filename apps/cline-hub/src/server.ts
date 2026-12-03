@@ -27,6 +27,7 @@ import {
 	syncHubClientsAndSessions,
 	syncHubHealth,
 } from "./server/hub";
+import { handleInternalEngineRequest } from "./server/internal-engine";
 import { fetchMarketplaceCatalog } from "./server/marketplace";
 import {
 	loadModels,
@@ -100,6 +101,8 @@ export async function startClineHubDashboardServer(): Promise<ClineHubDashboardS
 		hostname: host,
 		async fetch(req, server) {
 			const url = new URL(req.url);
+			const engineResponse = await handleInternalEngineRequest(ctx, req, url);
+			if (engineResponse) return engineResponse;
 			if (
 				!isAuthorizedBrowserToDesktopRequest(
 					req,
