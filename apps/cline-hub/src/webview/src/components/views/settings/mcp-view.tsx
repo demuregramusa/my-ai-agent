@@ -344,6 +344,22 @@ export function McpServersContent() {
 		}
 	};
 
+	const syncDefaultPresets = async () => {
+		setIsLoading(true);
+		setErrorMessage(null);
+		try {
+			const response = await desktopClient.invoke<McpServersResponse>(
+				"sync_default_mcp_presets",
+			);
+			applyResponse(response);
+		} catch (error) {
+			const message = error instanceof Error ? error.message : String(error);
+			setErrorMessage(message);
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
 	const openSettingsFile = async () => {
 		setIsOpeningSettingsFile(true);
 		setErrorMessage(null);
@@ -370,6 +386,31 @@ export function McpServersContent() {
 			),
 		[servers],
 	);
+
+	const serverNeedsApiKey = (server: McpServer): boolean => {
+		const meta =
+			server.metadata && typeof server.metadata === "object"
+				? (server.metadata as { requiresApiKey?: boolean })
+				: undefined;
+		if (!meta?.requiresApiKey) return false;
+		const authHeader = server.headers?.Authorization?.trim();
+		const hasHeaderKey =
+			authHeader !== undefined &&
+			authHeader.length > 0 &&
+			authHeader !== "Bearer";
+		const hasEnvKey = server.env
+			? Object.values(server.env).some((val) => val.trim().length > 0)
+			: false;
+		return !hasHeaderKey && !hasEnvKey;
+	};
+
+	const serverDescription = (server: McpServer): string | null => {
+		const meta =
+			server.metadata && typeof server.metadata === "object"
+				? (server.metadata as { description?: unknown })
+				: undefined;
+		return typeof meta?.description === "string" ? meta.description : null;
+	};
 
 	const updateEnvEntry = (
 		id: string,
@@ -409,15 +450,15 @@ export function McpServersContent() {
 			<PageHeader
 				description={
 					hasSettingsFile
-						? "Editing this list updates cline_mcp_settings.json."
-						: "No MCP settings file found yet. Add a server to create it."
+						? "Manage per-user MCP integrations (Playwright, Context7, Neon, Kaggle, Rube, Firecrawl, Supabase) in cline_mcp_settings.json."
+						: "No MCP settings file found yet. Sync presets or add a server to create it."
 				}
 				title="MCP Servers"
 				meta={
 					<>
 						<CommandBadge>cline config mcp</CommandBadge>
 						<span className="rounded-md border border-border bg-background px-2 py-0.5 text-xs text-muted-foreground">
-							From settings file
+							Per-user settings
 						</span>
 					</>
 				}
@@ -432,6 +473,14 @@ export function McpServersContent() {
 							<RefreshCw
 								className={cn("h-4 w-4", isLoading && "animate-spin")}
 							/>
+						</Button>
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={() => void syncDefaultPresets()}
+							disabled={isLoading}
+						>
+							Sync 7 Presets
 						</Button>
 						<Button size="sm" onClick={openCreateDialog}>
 							<Plus className="h-4 w-4" />
@@ -470,6 +519,8 @@ export function McpServersContent() {
 				<div className="flex flex-col gap-3">
 					{sortedServers.map((server) => {
 						const isBusy = busyServerName === server.name;
+						const needsKey = serverNeedsApiKey(server);
+						const description = serverDescription(server);
 						return (
 							<div
 								key={server.name}
@@ -490,6 +541,11 @@ export function McpServersContent() {
 									<span className="rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground">
 										{server.transportType}
 									</span>
+									{needsKey && (
+										<span className="rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-xs text-amber-500">
+											API key needed
+										</span>
+									)}
 									<div className="flex-1" />
 									<div className="flex items-center gap-1">
 										<Button
@@ -522,6 +578,7 @@ export function McpServersContent() {
 								</div>
 
 								<div className="mt-2.5 ml-5.5 flex flex-col gap-1 text-xs text-muted-foreground">
+									{description && <p className="text-foreground/80">{description}</p>}
 									{server.command && (
 										<p>
 											<span className="text-muted-foreground/70">Command:</span>{" "}
@@ -555,7 +612,7 @@ export function McpServersContent() {
 									{server.headers && Object.keys(server.headers).length > 0 && (
 										<p>
 											<span className="text-muted-foreground/70">Headers:</span>{" "}
-											{stringifyKeyValuePairs(server.headers)}
+											{stringifyRedactedKeyValuePairs(server.headers)}
 										</p>
 									)}
 								</div>

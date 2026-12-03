@@ -15,6 +15,10 @@ import type {
 	WebviewProviderModel,
 } from "../webview-protocol";
 import { providerSettingsManager, workspaceRoot } from "./deps";
+import {
+	DEMUREGRAM_PLATFORM_PROVIDER_ID,
+	resolveDemuregramPlatformConfig,
+} from "./platform-provider";
 import type { HubContext } from "./state";
 import type { BrowserPeer } from "./types";
 import { openExternalUrl } from "./utils";
@@ -26,15 +30,21 @@ export function resolveBrowserDefaults(ctx: HubContext): {
 	cwd: string;
 } {
 	const lastUsed = providerSettingsManager.getLastUsedProviderSettings();
+	const platformConfig = resolveDemuregramPlatformConfig();
+	const provider =
+		lastUsed?.provider ??
+		ctx.lastSessionContext?.providerId ??
+		(process.env.CLINE_PROVIDER?.trim() || DEMUREGRAM_PLATFORM_PROVIDER_ID);
+	const model =
+		lastUsed?.model ??
+		ctx.lastSessionContext?.modelId ??
+		(process.env.CLINE_MODEL?.trim() ||
+			(provider === DEMUREGRAM_PLATFORM_PROVIDER_ID
+				? platformConfig.defaultModelId
+				: undefined));
 	return {
-		provider:
-			lastUsed?.provider ??
-			ctx.lastSessionContext?.providerId ??
-			process.env.CLINE_PROVIDER?.trim(),
-		model:
-			lastUsed?.model ??
-			ctx.lastSessionContext?.modelId ??
-			process.env.CLINE_MODEL?.trim(),
+		provider,
+		model,
 		workspaceRoot: ctx.lastSessionContext?.workspaceRoot ?? workspaceRoot,
 		cwd:
 			ctx.lastSessionContext?.cwd ??

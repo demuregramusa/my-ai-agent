@@ -1,10 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import { updateMcpSettingsFileSync } from "@cline/core";
 import { resolveMcpSettingsPath } from "@cline/shared/storage";
+import {
+	buildDefaultMcpServersMap,
+	mergeMissingDefaultMcpServers,
+} from "./mcp-presets";
 import type { JsonRecord } from "./types";
 
 export function readMcpServersResponse(): JsonRecord {
-	const settingsPath = resolveMcpSettingsPath();
+	const settingsPath = ensureMcpSettingsFile();
 	if (!existsSync(settingsPath)) {
 		return { settingsPath, hasSettingsFile: false, servers: [] };
 	}
@@ -73,9 +77,19 @@ export function writeMcpServersMap(servers: JsonRecord): void {
 export function ensureMcpSettingsFile(): string {
 	const path = resolveMcpSettingsPath();
 	if (!existsSync(path)) {
-		writeMcpServersMap({});
+		writeMcpServersMap(buildDefaultMcpServersMap());
 	}
 	return path;
+}
+
+export function syncDefaultMcpPresets(): JsonRecord {
+	const path = resolveMcpSettingsPath();
+	updateMcpSettingsFileSync(path, (settings) => {
+		const existing = settings.mcpServers as JsonRecord | undefined;
+		const { servers } = mergeMissingDefaultMcpServers(existing);
+		settings.mcpServers = servers;
+	});
+	return readMcpServersResponse();
 }
 
 export function setMcpServerDisabled(
@@ -117,6 +131,7 @@ export function upsertMcpServer(input: JsonRecord): JsonRecord {
 						env: input.env,
 					},
 					disabled: input.disabled === true,
+					...(input.metadata !== undefined ? { metadata: input.metadata } : {}),
 				}
 			: {
 					transport: {
@@ -125,6 +140,7 @@ export function upsertMcpServer(input: JsonRecord): JsonRecord {
 						headers: input.headers,
 					},
 					disabled: input.disabled === true,
+					...(input.metadata !== undefined ? { metadata: input.metadata } : {}),
 				};
 	// Hold the cross-process lock across read-modify-write so a concurrent writer
 	// cannot clobber this upsert.

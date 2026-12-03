@@ -41,6 +41,7 @@ import {
 	ensureMcpSettingsFile,
 	readMcpServersResponse,
 	setMcpServerDisabled,
+	syncDefaultMcpPresets,
 	upsertMcpServer,
 } from "./mcp";
 import { handleRoutineScheduleCommand } from "./schedules";
@@ -248,6 +249,9 @@ export async function handleDesktopCommand(
 	}
 	if (command === "ensure_mcp_settings_file") {
 		return ensureMcpSettingsFile();
+	}
+	if (command === "sync_default_mcp_presets") {
+		return syncDefaultMcpPresets();
 	}
 	if (command === "open_mcp_settings_file") {
 		const path = ensureMcpSettingsFile();

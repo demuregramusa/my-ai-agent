@@ -68,6 +68,8 @@ const PUBLIC_BROWSER_PATHS = new Set([
 	"/icon.ico",
 	"/32x32.png",
 	"/cline-logo-filled.svg",
+	"/demuregram-mark.svg",
+	"/demuregram-badge.svg",
 	"/favicon.svg",
 ]);
 
@@ -284,11 +286,11 @@ export async function startClineHubDashboardServer(): Promise<ClineHubDashboardS
 export function printClineHubDashboardServerInfo(
 	server: ClineHubDashboardServer,
 ): void {
-	console.log(`Cline Hub dashboard listening: ${server.listenUrl}`);
-	console.log(`Cline Hub public URL: ${server.publicUrl}`);
+	console.log(`Demuregram dashboard listening: ${server.listenUrl}`);
+	console.log(`Demuregram public URL: ${server.publicUrl}`);
 	console.log(`hub endpoint: ${server.hubUrl}`);
 	if (server.inviteRequired) {
-		console.log(`Cline Hub invite URL: ${server.inviteUrl}`);
+		console.log(`Demuregram invite URL: ${server.inviteUrl}`);
 	} else if (isNonLocalBindHost(server.bindHost)) {
 		console.warn("WARNING: non-local bind without ROOM_SECRET is not allowed.");
 	} else {

@@ -13,7 +13,9 @@ import {
 	requestToolApprovalFromWebview,
 } from "./approvals";
 import { configureConnectorCliLaunch } from "./connectors";
-import { workspaceRoot } from "./deps";
+import { providerSettingsManager, workspaceRoot } from "./deps";
+import { ensureMcpSettingsFile } from "./mcp";
+import { ensureDemuregramPlatformProvider } from "./platform-provider";
 import {
 	formatClientDetails,
 	formatSessionCreator,
@@ -97,6 +99,8 @@ export async function attachHub(ctx: HubContext): Promise<void> {
 	ctx.hubUrl = hub.url;
 	ctx.hubAuthToken = hub.authToken;
 
+	ensureMcpSettingsFile();
+	await ensureDemuregramPlatformProvider(providerSettingsManager);
 	ctx.cline = await ClineCore.create({
 		clientName: "cline-hub",
 		backendMode: "hub",
@@ -108,7 +112,7 @@ export async function attachHub(ctx: HubContext): Promise<void> {
 			endpoint: ctx.hubUrl,
 			authToken: ctx.hubAuthToken,
 			clientType: "cline-hub-chat",
-			displayName: "Cline Hub Chat",
+			displayName: "Demuregram Chat",
 			workspaceRoot,
 		},
 	});
@@ -117,7 +121,7 @@ export async function attachHub(ctx: HubContext): Promise<void> {
 		address: ctx.hubUrl,
 		authToken: ctx.hubAuthToken,
 		clientType: "cline-hub-server",
-		displayName: "Cline Hub Server",
+		displayName: "Demuregram Server",
 	});
 	await ctx.uiClient.connect();
 

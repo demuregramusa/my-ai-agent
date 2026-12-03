@@ -1,6 +1,6 @@
-# Cline Hub
+# Demuregram by Demure Platforms Inc.
 
-A browser dashboard for the local Cline hub. Open it to see who's connected, what sessions are running, drive a session from a chat box, and restart the hub when you need a fresh daemon.
+A browser dashboard for the local Demuregram hub. Open it to see who's connected, what sessions are running, drive a session from a chat box, and restart the hub when you need a fresh daemon.
 
 ## Capabilities
 
@@ -55,8 +55,11 @@ Environment variables:
 | `PUBLIC_URL` | `http://<HOST>:<PORT>` (`127.0.0.1` when binding `0.0.0.0`) | URL printed for humans to open/copy. Set this to your LAN URL or tunnel URL. |
 | `ROOM_SECRET` | unset | Shared invite secret required for browser WebSocket connections when `HOST` is non-local. |
 | `WORKSPACE_ROOT` | current directory | Workspace passed to the hub on startup. |
-| `CLINE_PROVIDER` | unset | Fallback provider id when no recent session is available to copy from. |
-| `CLINE_MODEL` | unset | Fallback model id when no recent session is available to copy from. |
+| `CLINE_PROVIDER` | `demuregram` | Fallback provider id when no recent session is available to copy from. |
+| `CLINE_MODEL` | `chatdpi-nexus` | Fallback model id when no recent session is available to copy from. |
+| `DEMUREGRAM_PLATFORM_API_KEY` | unset | Default API key seeded for the `demuregram` (`Demuregram Platform`) provider if the user has not saved their own `/console/api-keys` key in Settings. Also reads `CHATDPI_API_KEY` or `PLATFORM_API_KEY`. |
+| `DEMUREGRAM_PLATFORM_API_URL` | `https://platform.demuregram.com/api/v1` | OpenAI-compatible base URL for Demuregram Platform (`CHATDPI_API_URL` also accepted). |
+| `DEMUREGRAM_PLATFORM_MODEL` | `chatdpi-nexus` | Default Demuregram Platform model (`chatdpi-nexus`, `chatdpi-sovereign`, or `chatdpi-velocity`). |
 
 The server prints both the bind URL and the public/invite URL at startup. When `ROOM_SECRET` is set, the printed invite URL includes `?roomSecret=...`; the browser UI also lets you paste the secret manually.
 

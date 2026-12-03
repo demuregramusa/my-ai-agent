@@ -9,6 +9,10 @@ import type { WebviewConfig, WebviewReasonLevel } from "../webview-protocol";
 import { rejectPendingApprovalsForSession } from "./approvals";
 import { providerSettingsManager, workspaceRoot } from "./deps";
 import {
+	DEMUREGRAM_PLATFORM_PROVIDER_ID,
+	resolveDemuregramPlatformConfig,
+} from "./platform-provider";
+import {
 	loadProviders,
 	resolveBrowserDefaults,
 	sendProviderCatalog,
@@ -44,20 +48,22 @@ export function resolveLaunchContext(
 	ctx: HubContext,
 	override?: Partial<SessionContext> & WebviewConfig,
 ): SessionContext {
+	const platformConfig = resolveDemuregramPlatformConfig();
 	const providerId =
 		override?.provider ??
 		override?.providerId ??
 		ctx.lastSessionContext?.providerId ??
 		providerSettingsManager.getLastUsedProviderSettings()?.provider ??
-		process.env.CLINE_PROVIDER?.trim() ??
-		"";
+		(process.env.CLINE_PROVIDER?.trim() || DEMUREGRAM_PLATFORM_PROVIDER_ID);
 	const modelId =
 		override?.model ??
 		override?.modelId ??
 		ctx.lastSessionContext?.modelId ??
 		providerSettingsManager.getLastUsedProviderSettings()?.model ??
-		process.env.CLINE_MODEL?.trim() ??
-		"";
+		(process.env.CLINE_MODEL?.trim() ||
+			(providerId === DEMUREGRAM_PLATFORM_PROVIDER_ID
+				? platformConfig.defaultModelId
+				: ""));
 	const root =
 		override?.workspaceRoot ??
 		ctx.lastSessionContext?.workspaceRoot ??
@@ -474,7 +480,7 @@ export async function initializePeer(
 	syncHubClientsAndSessions: () => Promise<void>,
 ): Promise<void> {
 	await syncHubClientsAndSessions();
-	ctx.send(peer, { type: "status", text: "Cline Hub is ready." });
+	ctx.send(peer, { type: "status", text: "Demuregram is ready." });
 	ctx.send(peer, { type: "defaults", defaults: resolveBrowserDefaults(ctx) });
 	await loadProviders(ctx, peer);
 	await sendProviderCatalog(ctx, peer);
